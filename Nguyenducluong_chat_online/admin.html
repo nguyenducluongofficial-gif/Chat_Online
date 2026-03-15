@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Quản lý Tool Bán Hàng</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f7f6; padding: 40px; }
+        .admin-panel { max-width: 900px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        h2 { color: #2f3542; border-bottom: 2px solid #ff4757; padding-bottom: 10px; }
+        .toolbar { display: flex; gap: 10px; margin: 20px 0; }
+        input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 6px; }
+        button { background: #ff4757; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid #eee; }
+        th { background: #f9f9f9; color: #666; }
+        .user-label { color: #ff4757; font-weight: bold; }
+        .bot-label { color: #2ed573; font-weight: bold; }
+        .delete-btn { color: #ff4757; cursor: pointer; font-size: 12px; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="admin-panel">
+    <h2>⚙️ Hệ Thống Quản Lý Chat Bán Hàng</h2>
+    
+    <div class="toolbar">
+        <input type="text" id="search" placeholder="Tìm kiếm tin nhắn hoặc khách hàng..." onkeyup="renderLogs()">
+        <button onclick="clearLogs()" style="background: #2f3542;">Xóa tất cả</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Thời gian</th>
+                <th>Đối tượng</th>
+                <th>Nội dung</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody id="log-table"></tbody>
+    </table>
+</div>
+
+<script>
+    function renderLogs() {
+        const table = document.getElementById('log-table');
+        const search = document.getElementById('search').value.toLowerCase();
+        const logs = JSON.parse(localStorage.getItem('shop_chat_logs') || '[]');
+        
+        table.innerHTML = '';
+        logs.forEach((log, index) => {
+            if (log.text.toLowerCase().includes(search)) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${log.time}</td>
+                    <td class="${log.side === 'user' ? 'user-label' : 'bot-label'}">${log.side.toUpperCase()}</td>
+                    <td>${log.text}</td>
+                    <td><span class="delete-btn" onclick="removeLog(${index})">Xóa</span></td>
+                `;
+                table.appendChild(tr);
+            }
+        });
+    }
+
+    function removeLog(index) {
+        let logs = JSON.parse(localStorage.getItem('shop_chat_logs') || '[]');
+        logs.splice(index, 1);
+        localStorage.setItem('shop_chat_logs', JSON.stringify(logs));
+        renderLogs();
+    }
+
+    function clearLogs() {
+        if(confirm("Xóa toàn bộ dữ liệu chat?")) {
+            localStorage.removeItem('shop_chat_logs');
+            renderLogs();
+        }
+    }
+
+    setInterval(renderLogs, 1500); // Tự động làm mới mỗi 1.5 giây
+    renderLogs();
+</script>
+</body>
+</html>
